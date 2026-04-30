@@ -1,3 +1,5 @@
+"""SISTEMA DE INVENTARIO DEMINIMARKET EXPRESS - LOCAL A"""
+
 import os
 from datetime import datetime
 
@@ -7,12 +9,15 @@ ARCHIVO = "inventario_mini_A.txt"
 # UTILIDADES
 # =========================
 def pausar():
+    """Pausa la ejecución hasta que el usuario presione Enter."""
     input("\nPresione Enter para continuar...")
 
 def parse_fecha(fecha_str):
+    """Convierte una cadena de fecha en formato "YYYY-MM-DD" a un objeto datetime."""
     return datetime.strptime(fecha_str, "%Y-%m-%d")
 
 def formatear_fecha(fecha):
+    """Convierte un objeto datetime a una cadena en formato "YYYY-MM-DD"."""
     return fecha.strftime("%Y-%m-%d")
 
 
@@ -20,12 +25,13 @@ def formatear_fecha(fecha):
 # CAPA DE DATOS
 # =========================
 def cargar_datos():
+    """Carga los datos del archivo y devuelve una lista de productos."""
     inventario = []
 
     if not os.path.exists(ARCHIVO):
         return inventario
 
-    with open(ARCHIVO, "r") as f:
+    with open(ARCHIVO, "r", encoding="utf-8") as f:
         for linea in f:
             parts = linea.strip().split(",")
             if len(parts) == 5:
@@ -40,7 +46,8 @@ def cargar_datos():
 
 
 def guardar_datos(inventario):
-    with open(ARCHIVO, "w") as f:
+    """Guarda los datos del inventario en el archivo."""
+    with open(ARCHIVO, "w", encoding="utf-8") as f:
         for p in inventario:
             f.write(
                 f"{p['id']},{p['nombre']},{p['stock']},{p['precio']},{formatear_fecha(p['fecha_vencimiento'])}\n"
@@ -51,30 +58,34 @@ def guardar_datos(inventario):
 # VALIDACIONES / INPUT
 # =========================
 def input_entero(mensaje):
+    """Solicita un número entero al usuario.""" 
     try:
         return int(input(mensaje))
-    except:
-        raise ValueError("Debe ingresar un número entero")
+    except Exception as exc:
+        raise ValueError("Debe ingresar un número entero") from exc
 
 
 def input_decimal(mensaje):
+    """Solicita un número decimal al usuario."""
     try:
         return float(input(mensaje))
-    except:
-        raise ValueError("Debe ingresar un número válido")
+    except Exception as exc:
+        raise ValueError("Debe ingresar un número válido") from exc
 
 
 def input_fecha(mensaje):
+    """Solicita una fecha al usuario en formato "YYYY-MM-DD"."""
     try:
         return parse_fecha(input(mensaje))
-    except:
-        raise ValueError("Formato de fecha inválido (YYYY-MM-DD)")
+    except Exception as exc:
+        raise ValueError("Formato de fecha inválido (YYYY-MM-DD)") from exc
 
 
 # =========================
 # LÓGICA DE NEGOCIO
 # =========================
 def crear_producto():
+    """Solicita los datos de un producto al usuario y devuelve un diccionario con la información."""
     try:
         return {
             "id": input("ID del producto: "),
@@ -90,6 +101,7 @@ def crear_producto():
 
 
 def agregar_producto(inventario):
+    """Agrega un producto al inventario."""
     producto = crear_producto()
     if producto:
         inventario.append(producto)
@@ -97,10 +109,12 @@ def agregar_producto(inventario):
 
 
 def obtener_stock_critico(inventario):
+    """Obtiene los productos con stock crítico."""
     return [p for p in inventario if p["stock"] < 10]
 
 
 def obtener_proximos_a_vencer(inventario):
+    """Obtiene los productos próximos a vencer."""
     hoy = datetime.now()
     return [
         (p, (p["fecha_vencimiento"] - hoy).days)
@@ -113,6 +127,7 @@ def obtener_proximos_a_vencer(inventario):
 # PRESENTACIÓN
 # =========================
 def mostrar_productos(inventario):
+    """Muestra la lista de productos en el inventario."""
     print("\n--- PRODUCTOS EN INVENTARIO ---")
 
     if not inventario:
@@ -126,6 +141,7 @@ def mostrar_productos(inventario):
 
 
 def mostrar_stock_critico(inventario):
+    """Muestra los productos con stock crítico."""
     print("\n--- PRODUCTOS CON STOCK CRÍTICO ---")
 
     productos = obtener_stock_critico(inventario)
@@ -140,6 +156,7 @@ def mostrar_stock_critico(inventario):
 
 
 def mostrar_proximos_vencer(inventario):
+    """Muestra los productos próximos a vencer."""
     print("\n--- PRODUCTOS PRÓXIMOS A VENCER ---")
 
     productos = obtener_proximos_a_vencer(inventario)
@@ -154,6 +171,7 @@ def mostrar_proximos_vencer(inventario):
 
 
 def mostrar_menu():
+    """Muestra el menú principal."""
     print("=" * 42)
     print("    MINIMARKET EXPRESS - LOCAL A")
     print("=" * 42)
@@ -169,6 +187,8 @@ def mostrar_menu():
 # CONTROLADOR (FLUJO)
 # =========================
 def ejecutar_opcion(op, inventario):
+    """Ejecuta la opción seleccionada por el usuario."""
+
     if op == "0":
         mostrar_productos(inventario)
 
@@ -194,6 +214,7 @@ def ejecutar_opcion(op, inventario):
 
 
 def menu():
+    """Función principal que controla el flujo del programa."""
     inventario = cargar_datos()
 
     while True:
