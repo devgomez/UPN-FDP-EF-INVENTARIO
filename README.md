@@ -32,7 +32,7 @@ Sistema de gestión de inventario desarrollado como parte de los estudios en la 
 1. Clona o descarga el repositorio:
 
 ```bash
-git clone <URL-del-repositorio>
+git clone https://github.com/devgomez/UPN-FDP-EF-INVENTARIO.git
 cd UPN-FDP-EF-INVENTARIO
 ```
 
